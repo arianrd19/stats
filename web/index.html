@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8">
+<html lang="es" class="intro"><head><meta charset="utf-8">
 <title>Pronósticos de fútbol</title>
-<meta name="claude:search" content="Pronósticos de las próximas jornadas de Premier League, LaLiga, Serie A, Bundesliga y Ligue 1. Cada partido se ve como una cancha repartida entre local, empate y visita según sus probabilidades. Se elige liga, se abre un partido para ver marcadores probables y las tres lógicas del modelo, y se comparan con las cuotas. Predictor de partidos 1X2.">
+<meta name="claude:search" content="Pronósticos animados de las próximas jornadas de Premier League, LaLiga, Serie A, Bundesliga y Ligue 1. Cada partido se ve como una cancha repartida entre local, empate y visita según sus probabilidades, con una entrada tipo video: las líneas de la cancha se dibujan, el balón cruza la cabecera y las barras se llenan. Se elige liga, se abre un partido para ver marcadores probables y las tres lógicas del modelo, y se comparan con las cuotas. Predictor de partidos 1X2.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
 <style>
@@ -13,30 +13,45 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 .w{max-width:920px;margin:auto;padding-inline:16px}h1,h2,h3,p{margin:0}h1,h2{line-height:1.08;font-weight:750;text-wrap:balance}
 button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--vis);outline-offset:2px}
 .L{background:var(--loc);color:#fff}.E{background:var(--emp);color:var(--ink)}.V{background:var(--vis);color:#241a00}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Mientras arranca la intro, lo que se va a animar no parpadea */
+.intro header .w>*,.intro .top{opacity:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.intro header .w>*,.intro .top{opacity:1}#fondo .anim{display:none}}
 </style></head><body>
 <style>
-header{background:var(--band);color:#fff;padding-block:28px 0}h1{font-size:clamp(32px,6vw,46px)}header p{margin-top:8px;color:#cfe6d7;max-width:56ch}
+header{position:relative;overflow:hidden;background:var(--band);color:#fff;padding-block:28px 0}header .w{position:relative;z-index:1}
+#fondo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#fondo .lin{fill:none;stroke:#fff;stroke-width:2;opacity:.2}#fondo .pt{fill:#fff;opacity:.3}
+#balon{transform-box:view-box;transform-origin:0 0;opacity:0}#anillo{fill:none;stroke:var(--vis);stroke-width:3;opacity:0}
+h1{font-size:clamp(32px,6vw,46px)}h1 .p{display:inline-block;white-space:nowrap}h1 .c{display:inline-block}
+header p{margin-top:8px;color:#cfe6d7;max-width:56ch}
 nav{display:flex;gap:4px;margin-top:20px;overflow-x:auto;scrollbar-width:none}
-nav button{flex:none;min-height:48px;padding:0 16px;border:0;background:none;color:#cfe6d7;font-weight:600;border-radius:10px 10px 0 0;cursor:pointer}
+nav button{flex:none;min-height:48px;padding:0 16px;border:0;background:none;color:#cfe6d7;font-weight:600;border-radius:10px 10px 0 0;cursor:pointer;transition:color .2s,background-color .2s}
+nav button:hover{color:#fff;background:#ffffff14}
 nav button[aria-pressed=true]{background:var(--bg);color:var(--ink)}nav button:focus-visible{outline-offset:-3px}
 </style>
-<header><div class="w"><h1>Pronósticos de fútbol</h1>
+<header><svg id="fondo" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path class="lin" d="M20 20H980V280H20Z"/><path class="lin" d="M600 20V280"/><circle class="lin" cx="600" cy="150" r="70"/>
+<path class="lin" d="M980 80H880V220H980"/><path class="lin" d="M980 115H945V185H980"/><path class="lin" d="M880 122A36 36 0 0 0 880 178"/>
+<circle class="pt" cx="600" cy="150" r="4"/><circle class="pt" cx="915" cy="150" r="3"/>
+<path id="ruta" d="M-60 310C190 110 430 300 600 150" fill="none"/>
+<circle id="anillo" class="anim" cx="600" cy="150" r="8"/>
+<g id="balon" class="anim"><circle r="13" fill="#fff"/><path d="M0-6.5 6.2-2 3.8 5.3H-3.8L-6.2-2Z" fill="#0b4a2a"/><path d="M0-6.5V-13M6.2-2 12.4-4M3.8 5.3 7.6 10.5M-3.8 5.3-7.6 10.5M-6.2-2-12.4-4" stroke="#0b4a2a" stroke-width="1.6"/></g>
+</svg><div class="w"><h1 id="titulo">Pronósticos de fútbol</h1>
 <p>Cada cancha se reparte según quién tiene más opciones de ganar. Toca un partido para ver el detalle.</p>
 <nav id="ligas" aria-label="Liga"></nav></div></header>
 <style>
 .top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:18px 4px}
-.key{display:flex;gap:16px;font-size:14px;color:var(--soft)}.key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
-#orden{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:none;font-weight:600;cursor:pointer}#orden[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.key{display:flex;gap:16px;font-size:14px;color:var(--soft)}.key span{display:inline-block}.key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+#orden{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:none;font-weight:600;cursor:pointer;transition:background-color .2s,color .2s}#orden[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 h3{font-size:16px;font-weight:700;padding-block:22px 8px}h3 span{font-weight:400;color:var(--soft)}
 details{border-top:1px solid var(--line)}summary{list-style:none;cursor:pointer;padding-block:14px;display:grid;gap:8px}summary::-webkit-details-marker{display:none}
 .eq{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:18px;line-height:1.2}.eq span:last-child{text-align:right}
-.bar{display:flex;height:30px;border-radius:7px;overflow:hidden;gap:2px}.bar b{display:grid;place-items:center;font-size:14px;font-weight:700}
+.bar{display:flex;height:30px;border-radius:7px;overflow:hidden;gap:2px;transition:transform .25s}.bar b{display:grid;place-items:center;font-size:14px;font-weight:700}
+summary:hover .bar{transform:scaleY(1.15)}summary:hover .eq{color:var(--loc)}
 .ver{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--soft)}.ver strong{color:var(--ink)}
 details[open] .bar{display:none}
 .pitch{position:relative;display:flex;height:clamp(150px,30vw,230px);border-radius:12px;overflow:hidden}
-.pitch b{display:grid;align-content:center;justify-items:center;text-align:center;font-weight:750;font-size:clamp(20px,5vw,38px);line-height:1.05;transition:flex-grow .3s}
-.pitch b small{font-size:14px;font-weight:600;line-height:1.2;padding-inline:4px}.pitch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#fff;stroke-width:2;opacity:.38;z-index:1}.pitch b span{position:relative;z-index:2;display:grid;justify-items:center}
+.pitch b{display:grid;align-content:center;justify-items:center;text-align:center;font-weight:750;font-size:clamp(20px,5vw,38px);line-height:1.05}
+.pitch b small{font-size:14px;font-weight:600;line-height:1.2;padding-inline:4px}.pitch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#fff;stroke-width:2;opacity:.38;z-index:1}.pitch b>span{position:relative;z-index:2;display:grid;justify-items:center}
 .det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px 36px;padding-block:20px 28px}.det h4{margin:0 0 10px;font-size:15px}
 .mar{display:flex;gap:8px}.mar div{flex:1;background:var(--panel);border-radius:10px;padding:10px 4px;text-align:center;font-size:14px;color:var(--soft)}.mar b{display:block;font-size:24px;line-height:1.15;color:var(--ink)}
 .nota{font-size:14px;color:var(--soft);margin-top:10px}
@@ -50,15 +65,17 @@ details[open] .bar{display:none}
 <style>
 #acierto{background:var(--panel);margin-top:48px;padding-block:44px}h2{font-size:clamp(26px,5vw,36px)}#acierto .w>p{max-width:64ch;margin-top:10px}
 .niv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}.niv div{border-top:6px solid var(--loc);padding-top:10px;font-size:15px;line-height:1.35}.niv b{display:block;font-size:clamp(34px,9vw,60px);line-height:1;font-weight:750}.niv span{color:var(--soft);display:block}
-.cmp{display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:10px 12px;align-items:center;margin-top:16px;font-size:15px}.cmp i{display:block;font-style:normal;font-weight:700;padding:5px 10px;border-radius:6px;text-align:right}
+.cmp{display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:10px 12px;align-items:center;margin-top:16px;font-size:15px}.cmp i{display:block;font-style:normal;font-weight:700;padding:5px 10px;border-radius:6px;text-align:right;white-space:nowrap}
 #acierto h3{margin-top:14px}footer{padding-block:28px 40px;font-size:14px;color:var(--soft)}footer p+p{margin-top:8px}footer a{color:inherit}
 </style>
 <section id="acierto"><div class="w"><h2>Cuánto puedes confiar</h2><p id="t1"></p><div class="niv" id="niv"></div>
 <h3>Acierto en los mismos partidos</h3><div class="cmp" id="cmp"></div><p id="t2"></p></div></section>
 <footer class="w"><p id="pie"></p>
-<p>Datos: <a href="https://github.com/xgabora/Club-Football-Match-Data-2000-2025">Club Football Match Data</a> y <a href="https://theopenmodel.com">The Open Model</a>. Modelo de goles: <a href="https://github.com/martineastwood/penaltyblog">penaltyblog</a>.</p>
+<p>Datos: <a href="https://github.com/xgabora/Club-Football-Match-Data-2000-2025">Club Football Match Data</a> y <a href="https://theopenmodel.com">The Open Model</a>. Modelo de goles: <a href="https://github.com/martineastwood/penaltyblog">penaltyblog</a>. Animación: <a href="https://animejs.com">anime.js</a>.</p>
 <p>Son probabilidades, no certezas. No es un consejo para apostar.</p></footer>
+<script>setTimeout(()=>document.documentElement.classList.remove('intro'),2500) // por si la librería no carga</script>
 <script src="pronosticos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@4.3.6/dist/bundles/anime.umd.min.js"></script>
 <script>
 {
 const D=window.PRONOSTICOS,$=i=>document.getElementById(i),pc=x=>Math.round(x*100)+' %',N=['local','empate','visita'];
@@ -67,12 +84,12 @@ const dia=(h,o)=>new Date(h).toLocaleDateString('es',o||{weekday:'short',day:'nu
 let liga='ENG',seguros=false,cuotas={};
 // Redondeo que siempre suma 100
 const ent=p=>{const f=p.map(x=>Math.floor(x*100));let r=100-f.reduce((a,b)=>a+b);p.map((x,i)=>[x*100-f[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,r).forEach(a=>f[a[1]]++);return f};
-const bar=p=>{const e=ent(p);return `<div class="bar">${e.map((x,i)=>`<b class="${'LEV'[i]}" style="flex:${x} 0 0">${x>=9?x+' %':''}</b>`).join('')}</div>`};
+const bar=p=>{const e=ent(p);return `<div class="bar">${e.map((x,i)=>`<b class="${'LEV'[i]}" style="flex:${x} 0 0">${x>=9?`<span data-n="${x}">${x} %</span>`:''}</b>`).join('')}</div>`};
 const veredicto=m=>{const i=m.p.indexOf(Math.max(...m.p)),q=[m.local,'empate',m.visita][i],a=m.p[i];
   return a<.45?['Partido parejo',i==1?'el empate es lo más probable':'leve ventaja: '+q]:[a<.6?'Favorito: '+q:'Claro favorito: '+q,'']};
 const LIN='<svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M8 8H592V192H8ZM300 8V192M8 50H84V150H8M592 50H516V150H592M8 78H34V122H8M592 78H566V122H592" vector-effect="non-scaling-stroke"/><ellipse cx="300" cy="100" rx="46" ry="42" vector-effect="non-scaling-stroke"/></svg>';
 const cuerpo=(m,k)=>{const e=ent(m.p),c=cuotas[k]||['','',''];
-return `<div class="pitch">${e.map((x,i)=>`<b class="${'LEV'[i]}" style="flex:${x} 0 0"><span>${x} %${x>=16?`<small>${esc([m.local,'Empate',m.visita][i])}</small>`:''}</span></b>`).join('')}${LIN}</div>
+return `<div class="pitch">${e.map((x,i)=>`<b class="${'LEV'[i]}" style="flex:${x} 0 0"><span><span data-n="${x}">${x} %</span>${x>=16?`<small>${esc([m.local,'Empate',m.visita][i])}</small>`:''}</span></b>`).join('')}${LIN}</div>
 <div class="det"><section><h4>Marcadores más probables</h4><div class="mar">${m.marcadores.map(g=>`<div><b>${+g[0]}-${+g[1]}</b>${pc(g[2])}</div>`).join('')}</div>
 <p class="nota">Más de 2.5 goles: ${pc(m.mas25)}</p></section>
 <section><h4>Qué dice cada lógica</h4><div class="log"><span>Goles</span>${bar(m.goles)}<span>Elo</span>${bar(m.elo)}<span>Máquina</span>${bar(m.ml)}</div></section>
@@ -98,15 +115,85 @@ function pinta(){const L=D.ligas[liga];
   $('pie').textContent=`Resultados de ${L.nombre} hasta el ${dia(L.datos_hasta+'T12:00',{day:'numeric',month:'long',year:'numeric'})}. El modelo solo usa partidos desde enero de 2025.`}
 const V=D.validacion;if(V){const T=V.tabla,f=x=>(x*100).toFixed(1)+' %';
   $('t1').textContent=`Probado en ${V.partidos} partidos de 2026, cada uno pronosticado solo con datos anteriores. El resultado más probable se cumplió así:`;
-  $('niv').innerHTML=[['Partido parejo','menos de 45\u00a0%'],['Favorito','de 45 a 60 %'],['Claro favorito','60 % o más']].map((t,i)=>`<div><b>${pc(V.niveles[i].acierta)}</b>${t[0]}<span>${t[1]}</span></div>`).join('');
-  $('cmp').innerHTML=[['Siempre el local','frecuencia','E'],['Este modelo','mezcla','L'],['Casas de apuestas','cuotas','V']].map(([n,k,c])=>`<span>${n}</span><i class="${c}" style="width:${T[k].acierto/.6*100}%">${f(T[k].acierto)}</i>`).join('');
+  $('niv').innerHTML=[['Partido parejo','menos de 45\u00a0%'],['Favorito','de 45 a 60 %'],['Claro favorito','60 % o más']].map((t,i)=>`<div><b data-n="${Math.round(V.niveles[i].acierta*100)}">${pc(V.niveles[i].acierta)}</b>${t[0]}<span>${t[1]}</span></div>`).join('');
+  $('cmp').innerHTML=[['Siempre el local','frecuencia','E'],['Este modelo','mezcla','L'],['Casas de apuestas','cuotas','V']].map(([n,k,c])=>`<span>${n}</span><i class="${c}" style="width:${T[k].acierto/.6*100}%" data-n="${(T[k].acierto*100).toFixed(1)}" data-d="1">${f(T[k].acierto)}</i>`).join('');
   $('t2').textContent=`Las casas aciertan más. Apostar cada vez que el modelo veía ventaja habría perdido ${Math.round(-V.apostar_contra_cuotas.retorno*100)} de cada 100 soles.`}
-$('ligas').onclick=e=>{const b=e.target.closest('button');if(b){liga=b.dataset.l;pinta();$('ligas').querySelector('[aria-pressed=true]').focus();history.replaceState(null,'','#'+liga.toLowerCase())}};
-$('orden').onclick=()=>{seguros=!seguros;pinta()};
-$('lista').oninput=e=>{const {k,i}=e.target.dataset;if(!k)return;(cuotas[k]??=['','',''])[i]=e.target.value;$('r-'+k).textContent=comparar(D.ligas[k.slice(0,3)].partidos[+k.slice(3)],k)};
-const hash=()=>{const h=location.hash.slice(1).toUpperCase();if(D.ligas[h]&&h!=liga){liga=h;pinta()}};addEventListener('hashchange',hash);
+
+// ---------- Animación (anime.js). Sin la librería o con "reducir movimiento", la página queda igual pero quieta. ----------
+const A=window.anime,M=!!A&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const raiz=document.documentElement;
+let io=null,ioVal=null,t0=0;
+// Cuenta de 0 al número final dentro de un bloque
+const cuenta=(caja,delay=0,dur=1100)=>{if(!M)return;caja.querySelectorAll('[data-n]').forEach(el=>{
+  const fin=+el.dataset.n,d=+(el.dataset.d||0),o={v:0};el.textContent=(0).toFixed(d)+' %';
+  A.animate(o,{v:fin,duration:dur,delay,ease:'outExpo',onUpdate:()=>{el.textContent=o.v.toFixed(d)+' %'},onComplete:()=>{el.textContent=fin.toFixed(d)+' %'}})})};
+// Barra que se llena de izquierda a derecha
+const barrido=(el,delay,dur=900)=>A.animate(el,{clipPath:['inset(0% 100% 0% 0%)','inset(0% 0% 0% 0%)'],duration:dur,delay,ease:'inOutQuart',onComplete:()=>{el.style.clipPath=''}});
+// Entrada de jornadas y partidos, escalonada como en un video
+const entran=(items,delay=0)=>{items.forEach((el,i)=>{const d=delay+i*55;
+  A.utils.set(el,{opacity:0,translateY:24});
+  A.animate(el,{opacity:1,translateY:0,duration:750,delay:d,ease:'outExpo'});
+  const s=el.tagName=='DETAILS'?el.querySelector('summary'):null;
+  if(s){const b=s.querySelector('.bar');if(b){b.style.clipPath='inset(0% 100% 0% 0%)';barrido(b,d+120)}cuenta(s,d+120)}})};
+// Los visibles se animan ya; el resto, al aparecer al hacer scroll
+const entra=(delay=0)=>{if(!M)return;io?.disconnect();
+  const it=[...$('lista').children],alto=innerHeight;
+  entran(it.filter(el=>el.getBoundingClientRect().top<alto),delay);
+  const resto=it.filter(el=>el.getBoundingClientRect().top>=alto);
+  io=new IntersectionObserver(es=>{const v=es.filter(e=>e.isIntersecting).map(e=>e.target);v.forEach(el=>io.unobserve(el));entran(v)},{rootMargin:'0px 0px -40px 0px'});
+  resto.forEach(el=>io.observe(el))};
+// Al abrir un partido: la cancha se abre desde el centro, se reparte y se dibujan sus líneas
+const abre=d=>{if(!M)return;const p=d.querySelector('.pitch');if(!p)return;
+  A.animate(p,{clipPath:['inset(0% 50% 0% 50% round 12px)','inset(0% 0% 0% 0% round 12px)'],duration:550,ease:'outQuart',onComplete:()=>{p.style.clipPath=''}});
+  p.querySelectorAll(':scope>b').forEach(b=>{const fin=+b.style.flexGrow||0;A.animate(b,{flexGrow:[1,fin],duration:1300,delay:220,ease:'outBack(1.6)',modifier:v=>Math.max(0,v)})});
+  cuenta(p,220,1300);
+  A.animate(A.svg.createDrawable(p.querySelectorAll('svg path,svg ellipse')),{draw:['0 0','0 1'],duration:1100,delay:250,ease:'inOutQuad'});
+  A.animate(d.querySelectorAll('.det section'),{opacity:[0,1],translateY:[18,0],duration:700,delay:A.stagger(90,{start:300}),ease:'outExpo'});
+  A.animate(d.querySelectorAll('.mar div'),{opacity:[0,1],scale:[.6,1],duration:650,delay:A.stagger(70,{start:480}),ease:'outBack(1.8)'});
+  d.querySelectorAll('.log .bar').forEach((b,i)=>{b.style.clipPath='inset(0% 100% 0% 0%)';barrido(b,560+i*110,800);cuenta(b,560+i*110,800)})};
+// Patada inicial: el balón recorre la cabecera y deja una onda en el centro
+const patada=(dur=1300,delay=0)=>{const r=A.svg.createMotionPath('#ruta');
+  A.animate('#balon',{translateX:r.translateX,translateY:r.translateY,rotate:[0,900],opacity:{from:0,to:1,duration:150},duration:dur,delay,ease:'outCubic'});
+  A.animate('#anillo',{r:[8,140],opacity:[.9,0],duration:1100,delay:delay+dur-120,ease:'outExpo'})};
+const intro=()=>{raiz.classList.remove('intro');if(!M)return;
+  const h=$('titulo'),txt=h.textContent;h.setAttribute('aria-label',txt);
+  h.innerHTML=txt.split(' ').map(w=>`<span class="p" aria-hidden="true">${[...w].map(c=>`<span class="c">${esc(c)}</span>`).join('')}</span>`).join(' ');
+  const lin=A.svg.createDrawable('#fondo .lin');
+  A.utils.set('h1 .c',{opacity:0,translateY:'.55em',rotate:10});A.utils.set('header p,#ligas button',{opacity:0,translateY:16});A.utils.set('.key span,#orden',{opacity:0,scale:.8});A.utils.set('#fondo .pt',{opacity:0});
+  A.createTimeline({defaults:{ease:'outExpo'}})
+    .add(lin,{draw:['0 0','0 1'],duration:1500,ease:'inOutQuad',delay:A.stagger(90)},0)
+    .add('h1 .c',{opacity:1,translateY:0,rotate:0,duration:900,delay:A.stagger(24)},120)
+    .add('header p',{opacity:1,translateY:0,duration:800},480)
+    .add('#ligas button',{opacity:1,translateY:0,duration:700,delay:A.stagger(60)},600)
+    .add('.key span,#orden',{opacity:1,scale:1,duration:650,delay:A.stagger(70),ease:'outBack(1.7)'},760)
+    .add('#fondo .pt',{opacity:.3,duration:500},1300);
+  patada(1300,250);
+  entra(850)};
+// Cambio de liga: lo de antes sale, lo nuevo entra
+let ocupado=false;
+const cambia=fn=>{if(!M||ocupado){fn();entra();return}ocupado=true;
+  A.animate([...$('lista').children],{opacity:0,translateY:-12,duration:200,delay:A.stagger(15),ease:'inQuad',onComplete:()=>{ocupado=false;fn();entra(0);
+    const b=$('ligas').querySelector('[aria-pressed=true]');if(b)A.animate(b,{scale:[.86,1],duration:600,ease:'outBack(2)'});
+    A.animate('#anillo',{r:[8,140],opacity:[.9,0],duration:1000,ease:'outExpo'})}})};
+// Reordenar: cada partido se desliza a su nuevo lugar
+const reordena=()=>{const antes=new Map([...$('lista').querySelectorAll('details')].map(d=>[d.dataset.k,d.getBoundingClientRect().top]));
+  pinta();if(!M)return;io?.disconnect();let i=0;
+  $('lista').querySelectorAll('details').forEach(d=>{const t=antes.get(d.dataset.k);if(t==null)return;const dy=t-d.getBoundingClientRect().top;
+    if(Math.abs(dy)>1)A.animate(d,{translateY:[dy,0],duration:800,delay:Math.min(i++,12)*25,ease:'outExpo'})})};
+// "Cuánto puedes confiar": cifras y barras se animan al llegar a la sección (antes ya se ven completas)
+const valida=()=>{if(!M||!V)return;ioVal=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;ioVal.disconnect();
+  A.animate('#niv div',{opacity:[0,1],translateY:[30,0],duration:800,delay:A.stagger(110),ease:'outExpo'});cuenta($('niv'),0,1400);
+  $('cmp').querySelectorAll('i').forEach((el,i)=>{A.animate(el,{width:['0%',el.style.width],duration:1200,delay:300+i*150,ease:'outExpo'})});cuenta($('cmp'),300,1200)},{threshold:.3});
+  ioVal.observe($('acierto'))};
+
+$('ligas').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.l!=liga){const l=b.dataset.l;cambia(()=>{liga=l;pinta();$('ligas').querySelector('[aria-pressed=true]').focus()});history.replaceState(null,'','#'+l.toLowerCase())}};
+$('orden').onclick=()=>{seguros=!seguros;reordena()};
+$('lista').addEventListener('toggle',e=>{if(e.target.tagName=='DETAILS'&&e.target.open)abre(e.target)},true);
+$('lista').oninput=e=>{const {k,i}=e.target.dataset;if(!k)return;(cuotas[k]??=['','',''])[i]=e.target.value;const r=$('r-'+k),t=comparar(D.ligas[k.slice(0,3)].partidos[+k.slice(3)],k);
+  if(r.textContent!=t){r.textContent=t;if(M)A.animate(r,{opacity:[.3,1],translateY:[4,0],duration:450,ease:'outQuad'})}};
+const hash=()=>{const h=location.hash.slice(1).toUpperCase();if(D.ligas[h]&&h!=liga){liga=h;pinta();return true}};addEventListener('hashchange',()=>{if(hash())entra()});
 addEventListener('claude:export',e=>e.detail.setRows('#lista',Object.values(D.ligas).flatMap(l=>l.partidos.map(m=>({Liga:l.nombre,Jornada:m.jornada,Local:m.local,Visita:m.visita,'Gana local':pc(m.p[0]),Empate:pc(m.p[1]),'Gana visita':pc(m.p[2]),'Marcador probable':m.marcadores[0].slice(0,2).join('-')})))));
-const ini=d=>{if(d?.liga&&D.ligas[d.liga]){liga=d.liga;seguros=!!d.seguros;cuotas=d.cuotas||{}}pinta();hash()};
+const ini=d=>{if(d?.liga&&D.ligas[d.liga]){liga=d.liga;seguros=!!d.seguros;cuotas=d.cuotas||{}}pinta();hash();intro();valida()};
 window.claude?.hot?.snapshot?.(()=>({liga,seguros,cuotas}));
 window.claude?.hot?.ready?window.claude.hot.ready(ini):ini(window.claude?.hot?.data);
 }
