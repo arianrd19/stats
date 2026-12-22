@@ -1,0 +1,61 @@
+{
+ "desde": "2025-01-01",
+ "entrenamiento": 1339,
+ "partidos": 1692,
+ "tabla": {
+  "goles": {
+   "acierto": 0.513,
+   "logloss": 0.99982,
+   "rps": 0.2048
+  },
+  "elo": {
+   "acierto": 0.50177,
+   "logloss": 1.00742,
+   "rps": 0.20711
+  },
+  "ml": {
+   "acierto": 0.49882,
+   "logloss": 1.0146,
+   "rps": 0.20957
+  },
+  "mezcla": {
+   "acierto": 0.50768,
+   "logloss": 1.00036,
+   "rps": 0.20535
+  },
+  "cuotas": {
+   "acierto": 0.53251,
+   "logloss": 0.98064,
+   "rps": 0.19912
+  },
+  "frecuencia": {
+   "acierto": 0.43617,
+   "logloss": 1.07322,
+   "rps": 0.23025
+  }
+ },
+ "niveles": [
+  {
+   "desde": 0,
+   "n": 561,
+   "dice": 0.4045945514862079,
+   "acierta": 0.37967914438502676
+  },
+  {
+   "desde": 0.45,
+   "n": 679,
+   "dice": 0.518052022296679,
+   "acierta": 0.4963181148748159
+  },
+  {
+   "desde": 0.6,
+   "n": 452,
+   "dice": 0.6896774731045989,
+   "acierta": 0.6836283185840708
+  }
+ ],
+ "apostar_contra_cuotas": {
+  "apuestas": 1708,
+  "retorno": -0.13860655737704916
+ }
+}
