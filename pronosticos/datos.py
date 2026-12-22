@@ -89,7 +89,9 @@ def cargar(codigo="ENG", desde=DESDE):
     p = pd.DataFrame([{"hora": f["date"], "fecha": pd.Timestamp(f["date"][:10]), "liga": liga,
                        "local": f["home"], "visita": f["away"], "estadio": f.get("venue"),
                        "jornada": f.get("round", "").split(" - ")[-1]}
-                      for f in cal if str(f["id"]) not in crudo["results"]])
+                      for f in cal if str(f["id"]) not in crudo["results"]],
+                     columns=["hora", "fecha", "liga", "local", "visita", "estadio", "jornada"])
     p["local"], p["visita"] = p.local.replace(NOMBRES), p.visita.replace(NOMBRES)
+    p["fecha"] = pd.to_datetime(p.fecha)
     p["temporada"], p["primera"] = temporada(p.fecha), True
     return j, p.sort_values(["hora", "local"]).reset_index(drop=True)

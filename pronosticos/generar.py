@@ -25,7 +25,7 @@ def main(jornadas=2):
     for c in datos.LIGAS:
         j, p, e = historial(c, datos.DESDE)
         hoy = j[j.primera].fecha.max()
-        p = p[p.fecha > hoy]
+        p = p[p.fecha >= hoy]  # incluye los que faltan de una fecha a medio jugar
         p = p[p.jornada.isin(p.jornada.unique()[:jornadas])].reset_index(drop=True)
         X = modelos.variables(pd.concat([j, p], ignore_index=True))
         hist.append((X.loc[e.index], modelos.resultado(e)))
@@ -34,6 +34,9 @@ def main(jornadas=2):
 
     salida = {"desde": datos.DESDE, "ligas": {}}
     for c, (j, p, X, hoy) in ligas.items():
+        if p.empty:  # temporada terminada
+            salida["ligas"][c] = {"nombre": datos.LIGAS[c][0], "datos_hasta": str(hoy.date()), "partidos": []}
+            continue
         m = modelos.ajustar_dixon_coles(j, hoy + pd.Timedelta(days=1))
         M = np.stack([np.asarray(m.predict(r.local, r.visita, max_goals=10).grid)[:10, :10] for r in p.itertuples()])
         M /= M.sum((1, 2), keepdims=True)

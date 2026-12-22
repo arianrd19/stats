@@ -94,7 +94,7 @@ function pinta(){const L=D.ligas[liga];
     x.sort((a,b)=>seguros?Math.max(...b[0].p)-Math.max(...a[0].p):new Date(a[0].hora)-new Date(b[0].hora));
     h+=`<h3>Jornada ${esc(j)} <span>${fijo?dia(v[0][0].hora,{day:'numeric',month:'long'})+', horarios por confirmar':'hora de tu dispositivo'}</span></h3>`+x.map(([m,k])=>{const t=veredicto(m),o=!ab;ab=true;
       return `<details name="p" data-k="${k}"${o?' open':''}><summary><div class="eq"><span>${esc(m.local)}</span><span>${esc(m.visita)}</span></div>${bar(m.p)}<div class="ver"><span><strong>${esc(t[0])}</strong>${t[1]?', '+esc(t[1]):''}</span>${fijo?'':`<span>${dia(m.hora)}, ${hora(m.hora)}</span>`}</div></summary>${cuerpo(m,k)}</details>`}).join('')}
-  $('lista').innerHTML=h||'<p class="vacio">Estos partidos ya se jugaron. Vuelve a generar los pronósticos para ver las próximas jornadas.</p>';
+  $('lista').innerHTML=h||'<p class="vacio">No hay próximos partidos en estos datos. Aparecerán con la siguiente actualización.</p>';
   $('pie').textContent=`Resultados de ${L.nombre} hasta el ${dia(L.datos_hasta+'T12:00',{day:'numeric',month:'long',year:'numeric'})}. El modelo solo usa partidos desde enero de 2025.`}
 const V=D.validacion;if(V){const T=V.tabla,f=x=>(x*100).toFixed(1)+' %';
   $('t1').textContent=`Probado en ${V.partidos} partidos de 2026, cada uno pronosticado solo con datos anteriores. El resultado más probable se cumplió así:`;

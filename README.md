@@ -22,6 +22,16 @@ pytest
 
 Después abre `web/index.html`. Ejecuta `validar` antes que `generar` si cambias el modelo.
 
+## Actualización automática
+
+`.github/workflows/actualizar.yml` regenera los pronósticos cada día a las 7:17 (hora de Lima) y publica
+`web/` en GitHub Pages: <https://arianrd19.github.io/stats/>. También corre con cada cambio en `main`, o a mano
+desde Actions > Actualizar pronósticos > Run workflow.
+
+La primera vez hay que activar Pages en Settings > Pages > Source: **GitHub Actions**.
+GitHub pausa las tareas programadas tras 60 días sin actividad en el repo; se reactivan desde Actions.
+La validación no se repite a diario: sus cifras son las de la tabla de abajo.
+
 ## Resultados: 1692 partidos de 2026
 
 Cada mes se pronostica solo con partidos anteriores. El modelo usa datos desde el 1 de enero de 2025
